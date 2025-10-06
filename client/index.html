@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Socket Login Example</title>
+</head>
+<body>
+    <input type="text" id="userNameInput" placeholder="Введите ваше имя">
+    <button id="loginButton">Войти</button>
+    <button id="logoutButton">Выйти</button>
+    <div id="status"></div>
+    <div id="userMessage"></div>
+
+    <script src="https://cdn.socket.io/4.6.0/socket.io.min.js"></script>
+    <script>
+        let socket = null;
+
+        document.getElementById('loginButton').onclick = function () {
+            const userName = document.getElementById('userNameInput').value.trim();
+            if (!userName) {
+                document.getElementById('status').innerText = "Введите имя!";
+                return;
+            }
+            document.getElementById('status').innerText = "Подключение...";
+
+            if (!socket) {
+                socket = io('http://localhost:3000');
+
+                socket.on('connect', function () {
+                    document.getElementById('status').innerText = "Успешно! Ваше имя: " + userName;
+                    socket.emit('user_created', userName);
+                });
+
+                socket.on('new_user', (msg) => {
+                    document.getElementById('userMessage').innerText = msg.message; 
+                });
+
+            document.getElementById('logoutButton').onclick = function() {
+                  if (socket && userName) {
+                        socket.emit('logout', userName);
+                        document.getElementById('status').innerText = "Вы вышли!";
+                  }
+            };
+            } else {
+                socket.emit('user_created', userName);
+            }
+        };
+    </script>
+</body>
+</html>
